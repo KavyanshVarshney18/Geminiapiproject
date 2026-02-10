@@ -5,7 +5,6 @@ import com.example.geminiapi.dto.ChatResponse;
 import com.example.geminiapi.service.GeminiService;
 import org.springframework.web.bind.annotation.*;
 
-@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/chat")
 public class ChatController {

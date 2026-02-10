@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NovaChat – AI Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app-container">
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">∞</div>
+            <div>
+                <h1>NovaChat</h1>
+                <span class="logo-subtitle">Your personal AI workspace</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="theme-btn" id="themeBtn" onclick="toggleDark()" title="Toggle dark mode">
+                <span class="theme-icon sun">☀</span>
+                <span class="theme-icon moon">🌙</span>
+            </button>
+            <button class="new-chat-btn" onclick="clearChat()">
+                <span>＋</span>
+                <span>New chat</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main class="main-layout">
+        <!-- Left: Quick sections -->
+        <aside class="sidebar">
+            <h3>Quick chat</h3>
+            <div class="quick-questions">
+                <div class="question-card" onclick="selectQuestion(this)">
+                    <div class="question-icon">💡</div>
+                    <div class="question-text">Explain this topic to me like I am a beginner.</div>
+                </div>
+                <div class="question-card" onclick="selectQuestion(this)">
+                    <div class="question-icon">📚</div>
+                    <div class="question-text">Summarise this article into key bullet points.</div>
+                </div>
+                <div class="question-card" onclick="selectQuestion(this)">
+                    <div class="question-icon">💻</div>
+                    <div class="question-text">Help me debug this code and suggest improvements.</div>
+                </div>
+                <div class="question-card" onclick="selectQuestion(this)">
+                    <div class="question-icon">🧠</div>
+                    <div class="question-text">Brainstorm creative ideas for a side project.</div>
+                </div>
+            </div>
+
+            <h3>Productivity</h3>
+            <ul class="sidebar-list">
+                <li onclick="selectQuickPrompt('Draft a professional email reply for this situation.')">✉️ Draft an email</li>
+                <li onclick="selectQuickPrompt('Create a study plan for the next 2 weeks.')">🗓 Study plan</li>
+                <li onclick="selectQuickPrompt('Turn this text into a clear, friendly message.')">✏️ Rewrite text</li>
+            </ul>
+        </aside>
+
+        <!-- Right: Chat area -->
+        <section class="chat-section">
+            <div id="chat-container" class="chat-container">
+                <!-- Welcome screen -->
+                <div id="welcome-screen" class="welcome-screen">
+                    <div class="welcome-content">
+                        <h2>Ask anything, any time.</h2>
+                        <p>Use NovaChat for explanations, coding help, summaries, and brainstorming. Start with a quick suggestion on the left or type your own message below.</p>
+                    </div>
+                </div>
+
+                <!-- Chat box -->
+                <div id="chat-box" class="chat-box"></div>
+            </div>
+
+            <!-- Input -->
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <textarea
+                        id="userInput"
+                        rows="1"
+                        placeholder="Ask a question or describe what you want to work on..."
+                        onkeydown="handleKeyPress(event)"
+                    ></textarea>
+                    <button id="sendBtn" class="send-btn" onclick="sendMessage()">
+                        ➤
+                    </button>
+                </div>
+                <div class="input-hint">Press Enter to send • Shift + Enter for a new line</div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="/js/script.js"></script>
+</body>
+</html>
+

@@ -2,6 +2,8 @@ package com.example.geminiapi.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -13,79 +15,60 @@ import java.net.http.HttpResponse;
 @Service
 public class GeminiService {
 
-    // Using OpenRouter key stored under gemini.api.key
-    @Value("${gemini.api.key}")
-    private String apiKey;
+    @Value("${groq.api.key}")
+    private String groqApiKey;
 
-    // OpenRouter chat completions endpoint
-    private static final String OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-
-    // Choose any OpenRouter-supported model you like
-    // Example: a Gemini model offered via OpenRouter
-    private static final String MODEL = "google/gemini-2.0-flash-exp";
+    private static final String GROQ_URL =
+            "https://api.groq.com/openai/v1/chat/completions";
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper mapper = new ObjectMapper();
 
     public String getResponse(String userMessage) {
         try {
-            // JSON body for OpenRouter chat completions
-            String requestBody = """
-            {
-              "model": "%s",
-              "messages": [
-                {
-                  "role": "user",
-                  "content": "%s"
-                }
-              ]
-            }
-            """.formatted(MODEL, userMessage.replace("\"", "\\\""));
+            // ✅ Build JSON safely (NO string formatting)
+            ObjectNode rootNode = mapper.createObjectNode();
+            rootNode.put("model", "llama-3.1-8b-instant");
+
+            ArrayNode messages = mapper.createArrayNode();
+            ObjectNode userMsg = mapper.createObjectNode();
+            userMsg.put("role", "user");
+            userMsg.put("content", userMessage);
+
+            messages.add(userMsg);
+            rootNode.set("messages", messages);
+
+            String requestBody = mapper.writeValueAsString(rootNode);
 
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(OPENROUTER_URL))
+                    .uri(URI.create(GROQ_URL))
+                    .header("Authorization", "Bearer " + groqApiKey)
                     .header("Content-Type", "application/json")
-                    .header("Authorization", "Bearer " + apiKey)
-                    // Optional but recommended headers for OpenRouter
-                    .header("HTTP-Referer", "http://localhost:8080")
-                    .header("X-Title", "Spring Boot Gemini Chatbot")
                     .POST(HttpRequest.BodyPublishers.ofString(requestBody))
                     .build();
 
             HttpResponse<String> response =
                     httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-            // Handle HTTP error codes with helpful messages
-            if (response.statusCode() >= 400) {
-                try {
-                    JsonNode errorJson = mapper.readTree(response.body());
-                    JsonNode errorNode = errorJson.get("error");
-                    if (errorNode != null && errorNode.get("message") != null) {
-                        return "OpenRouter API error: " + errorNode.get("message").asText();
-                    }
-                } catch (Exception ignored) {
-                    // fall through to generic message below
-                }
-                return "OpenRouter API error (HTTP " + response.statusCode() + ")";
+            JsonNode responseJson = mapper.readTree(response.body());
+
+            // ❌ Groq error handling
+            if (responseJson.has("error")) {
+                return "Groq API Error: " +
+                        responseJson.get("error").get("message").asText();
             }
 
-            JsonNode json = mapper.readTree(response.body());
-            JsonNode choices = json.path("choices");
-            if (!choices.isArray() || choices.isEmpty()) {
-                return "No response from OpenRouter model.";
-            }
-
-            JsonNode messageNode = choices.get(0).path("message");
-            JsonNode contentNode = messageNode.path("content");
-
-            if (contentNode.isMissingNode()) {
-                return "Unexpected response format from OpenRouter.";
-            }
-
-            return contentNode.asText();
+            // ✅ Success response
+            return responseJson
+                    .path("choices")
+                    .path(0)
+                    .path("message")
+                    .path("content")
+                    .asText();
 
         } catch (Exception e) {
-            return "Error communicating with OpenRouter: " + e.getMessage();
+            e.printStackTrace();
+            return "Groq Exception: " + e.getMessage();
         }
     }
 }

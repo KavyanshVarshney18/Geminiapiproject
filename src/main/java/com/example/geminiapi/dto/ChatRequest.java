@@ -1,7 +1,14 @@
 package com.example.geminiapi.dto;
 
 public class ChatRequest {
+
     private String message;
+
+    public ChatRequest() {}
+
+    public ChatRequest(String message) {
+        this.message = message;
+    }
 
     public String getMessage() {
         return message;

@@ -1,4 +1,5 @@
 package com.example.geminiapi.repository;
 
-public class Apirepository {
+public interface Apirepository {
+    // For future DB use (Mongo/JPA)
 }
